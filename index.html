@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>思维训练 Skill：小学生也能看懂</title>
+  <style>
+    :root{
+      --bg:#f6f8ff;
+      --card:#ffffff;
+      --text:#1e293b;
+      --muted:#64748b;
+      --primary:#4f46e5;
+      --primary-2:#7c3aed;
+      --green:#16a34a;
+      --orange:#f59e0b;
+      --red:#ef4444;
+      --blue:#0ea5e9;
+      --line:#dbe4ff;
+      --shadow:0 12px 30px rgba(42,55,115,.10);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, #e9e7ff 0, transparent 28%),
+        radial-gradient(circle at 90% 15%, #dff7ff 0, transparent 25%),
+        var(--bg);
+      line-height:1.65;
+    }
+    .wrap{width:min(1120px,92vw);margin:0 auto}
+    .hero{
+      padding:54px 0 30px;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:28px;
+      align-items:center;
+    }
+    .badge{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 14px;
+      border-radius:999px;
+      background:#eef2ff;
+      color:#3730a3;
+      font-weight:800;
+      font-size:14px;
+    }
+    h1{font-size:clamp(34px,5vw,64px);line-height:1.1;margin:18px 0 18px;letter-spacing:-1px}
+    h1 span{background:linear-gradient(90deg,var(--primary),var(--primary-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{font-size:clamp(18px,2vw,24px);color:#334155;margin:0 0 22px}
+    .hero-note{padding:16px 18px;border:2px dashed #b8c4ff;border-radius:18px;background:rgba(255,255,255,.75);font-weight:800}
+    .robot{
+      position:relative;
+      min-height:330px;
+      background:linear-gradient(145deg,#ffffff,#eef2ff);
+      border:1px solid #dfe5ff;
+      box-shadow:var(--shadow);
+      border-radius:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .robot .face{font-size:112px;filter:drop-shadow(0 10px 12px rgba(79,70,229,.20))}
+    .bubble{
+      position:absolute;
+      padding:12px 16px;
+      border-radius:18px;
+      background:#fff;
+      box-shadow:0 8px 18px rgba(30,41,59,.10);
+      font-weight:800;
+      font-size:15px;
+      max-width:190px;
+    }
+    .b1{top:26px;left:22px}.b2{right:18px;top:78px}.b3{left:44px;bottom:30px}
+    section{padding:30px 0}
+    .section-title{font-size:clamp(28px,3.5vw,42px);margin:0 0 8px}
+    .section-sub{color:var(--muted);margin:0 0 22px;font-size:17px}
+    .big-answer{
+      border-radius:26px;
+      background:linear-gradient(135deg,#4338ca,#7c3aed);
+      color:white;
+      padding:30px;
+      box-shadow:var(--shadow);
+      font-size:clamp(22px,3vw,34px);
+      font-weight:900;
+      text-align:center;
+    }
+    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+    .card{
+      background:var(--card);
+      border:1px solid #e3e8ff;
+      border-radius:22px;
+      padding:22px;
+      box-shadow:0 8px 20px rgba(50,60,120,.07);
+    }
+    .card .icon{font-size:42px}
+    .card h3{margin:10px 0 6px;font-size:21px}
+    .card p{margin:0;color:var(--muted)}
+    .compare{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .compare .bad{border-top:7px solid var(--red)}
+    .compare .good{border-top:7px solid var(--green)}
+    .compare h3{font-size:26px;margin:0 0 12px}
+    .answer-box{padding:16px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0;margin-top:12px}
+    .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:stretch}
+    .step{position:relative;background:white;border-radius:20px;padding:18px 14px;text-align:center;border:1px solid #e5e9ff;box-shadow:0 7px 16px rgba(44,55,120,.06)}
+    .step:not(:last-child)::after{content:"➜";position:absolute;right:-18px;top:50%;transform:translateY(-50%);font-size:25px;color:#8b93bd;z-index:3}
+    .num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;background:#eef2ff;color:#4338ca;font-weight:900}
+    .step strong{display:block;margin-bottom:6px}
+    .step small{color:var(--muted)}
+    .analogy{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .analogy .card{min-height:190px}
+    .label{display:inline-block;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:13px;font-weight:800}
+    .lab{background:white;border:1px solid #dfe5ff;border-radius:28px;padding:24px;box-shadow:var(--shadow)}
+    .choices{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+    button{
+      border:0;border-radius:999px;padding:11px 16px;background:#eef2ff;color:#3730a3;font-weight:900;cursor:pointer;font-size:15px;transition:.2s;
+    }
+    button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(79,70,229,.14)}
+    button.active{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
+    .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+    .demo-output{min-height:230px;border-radius:20px;padding:18px;background:#f8fafc;border:1px solid #e2e8f0;white-space:pre-line}
+    .demo-output h4{margin:0 0 10px;font-size:20px}
+    .checklist{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .yes{border-left:7px solid var(--green)}
+    .no{border-left:7px solid var(--orange)}
+    ul{padding-left:20px}
+    .footer{padding:28px 0 50px;color:#475569;text-align:center}
+    .tip{margin-top:18px;padding:16px 18px;border-radius:16px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-weight:800}
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}.robot{min-height:280px}
+      .grid4,.analogy{grid-template-columns:1fr 1fr}
+      .steps{grid-template-columns:1fr 1fr}
+      .step:not(:last-child)::after{display:none}
+    }
+    @media (max-width:620px){
+      .grid4,.analogy,.compare,.demo-grid,.checklist,.steps{grid-template-columns:1fr}
+      .hero{padding-top:30px}.bubble{font-size:13px;max-width:150px}.robot .face{font-size:88px}
+      .card{padding:18px}.big-answer{padding:22px}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="badge">🧠 超简单解释版</div>
+        <h1>思维训练 <span>Skill</span><br>到底是干什么的？</h1>
+        <p class="lead">把它想成：给 AI 一张“做题步骤卡”。</p>
+        <div class="hero-note">它不会让 AI 突然变成天才，但会让 AI 少乱猜、少漏步骤、少犯低级错误。</div>
+      </div>
+      <div class="robot">
+        <div class="bubble b1">先弄清楚问题 👀</div>
+        <div class="bubble b2">再分步骤思考 🧩</div>
+        <div class="bubble b3">最后检查答案 ✅</div>
+        <div class="face">🤖</div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">一句话就懂</h2>
+      <p class="section-sub">先记住这一句，后面就都能看懂。</p>
+      <div class="big-answer">思维训练 Skill = 规定 AI “应该按什么顺序想问题”的说明书</div>
+    </section>
+
+    <section>
+      <h2 class="section-title">它会让 AI 做哪几件事？</h2>
+      <div class="grid4">
+        <div class="card"><div class="icon">🎯</div><h3>先问目标</h3><p>你到底想要什么结果？</p></div>
+        <div class="card"><div class="icon">🧱</div><h3>拆成小块</h3><p>把大问题变成几个小问题。</p></div>
+        <div class="card"><div class="icon">⚖️</div><h3>比较选择</h3><p>不只给一个答案，也会比较优缺点。</p></div>
+        <div class="card"><div class="icon">🛡️</div><h3>检查错误</h3><p>看看有没有漏掉、想错或说得太满。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">不用 Skill 和用了 Skill，有什么不同？</h2>
+      <p class="section-sub">例子：你问 AI“我的视频播放量低，怎么办？”</p>
+      <div class="compare">
+        <div class="card bad">
+          <h3>❌ 不用 Skill</h3>
+          <div class="answer-box">多发视频、优化标题、提高画质、加热门音乐。</div>
+          <p style="margin-top:12px;color:#64748b">问题：听起来都对，但不知道先做哪一个，也不知道真正原因。</p>
+        </div>
+        <div class="card good">
+          <h3>✅ 用了 Skill</h3>
+          <div class="answer-box">1. 先看前3秒留存
+2. 再看完播率
+3. 再看素材是不是说重点太慢
+4. 找出最大问题
+5. 只改一个变量再测试</div>
+          <p style="margin-top:12px;color:#64748b">好处：更像在“找病因”，不是乱给建议。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">一个思维训练 Skill，通常这样工作</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><strong>看清问题</strong><small>这题到底在问什么？</small></div>
+        <div class="step"><div class="num">2</div><strong>找事实</strong><small>哪些是真的？哪些只是猜测？</small></div>
+        <div class="step"><div class="num">3</div><strong>拆步骤</strong><small>先做什么，后做什么？</small></div>
+        <div class="step"><div class="num">4</div><strong>比方案</strong><small>哪一个更快、更稳、更省？</small></div>
+        <div class="step"><div class="num">5</div><strong>做检查</strong><small>有没有遗漏和风险？</small></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">它和 Prompt、知识库、模型有什么区别？</h2>
+      <p class="section-sub">把 AI 想成一个学生，就很好懂。</p>
+      <div class="analogy">
+        <div class="card"><span class="label">模型</span><div class="icon">🧠</div><h3>学生的大脑</h3><p>决定它本来有多聪明。</p></div>
+        <div class="card"><span class="label">Prompt</span><div class="icon">📝</div><h3>今天的题目</h3><p>你这一次叫它做什么。</p></div>
+        <div class="card"><span class="label">知识库</span><div class="icon">📚</div><h3>课本和资料</h3><p>告诉它可以参考哪些内容。</p></div>
+        <div class="card"><span class="label">Skill</span><div class="icon">🧭</div><h3>解题步骤</h3><p>告诉它应该怎么想、怎么做。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">点一下，看看 Skill 怎么改变答案</h2>
+      <div class="lab">
+        <strong>选择一个任务：</strong>
+        <div class="choices">
+          <button class="active" data-case="copy">想一个冰箱贴文案</button>
+          <button data-case="video">分析视频为什么播放低</button>
+          <button data-case="decision">要不要给新品打折</button>
+        </div>
+        <div class="demo-grid">
+          <div class="demo-output" id="rawBox"></div>
+          <div class="demo-output" id="skillBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">什么时候最值得用？</h2>
+      <div class="checklist">
+        <div class="card yes">
+          <h3>✅ 值得用</h3>
+          <ul>
+            <li>问题很复杂</li>
+            <li>有很多选择</li>
+            <li>容易漏步骤</li>
+            <li>需要找原因</li>
+            <li>需要做决定</li>
+          </ul>
+        </div>
+        <div class="card no">
+          <h3>⚠️ 不一定要用</h3>
+          <ul>
+            <li>只是翻译一个词</li>
+            <li>只是算一道简单题</li>
+            <li>只是查一个固定答案</li>
+            <li>任务非常简单</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tip">注意：Skill 太长、规则太多，也可能让 AI 变慢、说话像模板。所以不是规则越多越好，而是“刚好够用”最好。</div>
+    </section>
+
+    <section>
+      <h2 class="section-title">你只需要记住最后三句话</h2>
+      <div class="grid4" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card"><div class="icon">1️⃣</div><h3>Skill 不是资料</h3><p>它主要管“怎么想”。</p></div>
+        <div class="card"><div class="icon">2️⃣</div><h3>Skill 不是魔法</h3><p>它只是减少乱猜和漏步骤。</p></div>
+        <div class="card"><div class="icon">3️⃣</div><h3>好 Skill 要简单</h3><p>让 AI 知道先做什么、再做什么。</p></div>
+      </div>
+    </section>
+
+    <footer class="footer">思维训练 Skill 小学生解释版 · 可直接保存和打开</footer>
+  </main>
+
+  <script>
+    const data = {
+      copy: {
+        raw: "<h4>普通回答</h4>可爱冰箱贴，让生活更有趣！快来定制吧！",
+        skill: "<h4>用了思维训练 Skill</h4>目标：让买家快速看懂“可以定制”。\n\n先判断：\n• 产品是什么：PVC冰箱贴\n• 买家是谁：小店主、品牌方、活动客户\n• 买家最关心：图案能不能定制、起订量、效果是否真实\n\n最后文案：\n“Turn your idea into a custom PVC fridge magnet.”\n把你的创意做成专属PVC冰箱贴。"
+      },
+      video: {
+        raw: "<h4>普通回答</h4>多发视频、用热门音乐、优化标题、提高画质。",
+        skill: "<h4>用了思维训练 Skill</h4>先找真正的问题：\n1. 前3秒有没有说重点？\n2. 观众什么时候划走？\n3. 画面有没有马上出现产品？\n4. 一条视频是不是讲了太多？\n\n下一步：只重做前3秒，其他内容不变，再比较数据。"
+      },
+      decision: {
+        raw: "<h4>普通回答</h4>可以打折，打折能吸引客户下单。",
+        skill: "<h4>用了思维训练 Skill</h4>先判断目标：是要销量、清库存，还是测试市场？\n\n再比较：\n• 直接打折：简单，但容易降低价值感\n• 满额优惠：能提高客单价\n• 限量首单优惠：更适合测试新品\n\n建议：新品先用小范围首单优惠，不要一开始长期降价。"
+      }
+    };
+    const rawBox = document.getElementById('rawBox');
+    const skillBox = document.getElementById('skillBox');
+    const buttons = document.querySelectorAll('[data-case]');
+    function render(key){
+      rawBox.innerHTML = data[key].raw;
+      skillBox.innerHTML = data[key].skill;
+    }
+    buttons.forEach(btn=>btn.addEventListener('click',()=>{
+      buttons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.case);
+    }));
+    render('copy');
+  </script>
+</body>
+</html>
