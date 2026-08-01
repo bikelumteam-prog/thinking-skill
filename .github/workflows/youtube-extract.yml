@@ -1,0 +1,128 @@
+name: Extract YouTube skills and models
+
+on:
+  push:
+    paths:
+      - '.github/workflows/youtube-extract.yml'
+      - 'youtube-jobs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          python -m pip install --upgrade pip yt-dlp
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg jq tesseract-ocr tesseract-ocr-eng tesseract-ocr-chi-sim tesseract-ocr-chi-tra
+
+      - name: Extract metadata captions and on-screen text
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p youtube-results
+
+          extract_one() {
+            ID="$1"
+            URL="https://www.youtube.com/watch?v=${ID}"
+            OUT="youtube-results/${ID}"
+            mkdir -p "$OUT"
+
+            echo "VIDEO_ID=${ID}" > "$OUT/status.txt"
+
+            yt-dlp --skip-download \
+              --write-info-json \
+              --write-description \
+              --write-thumbnail \
+              --write-subs --write-auto-subs \
+              --sub-langs "zh.*,en.*" \
+              --sub-format vtt \
+              -o "$OUT/source.%(ext)s" \
+              "$URL" >> "$OUT/download.log" 2>&1 || true
+
+            yt-dlp --print "title=%(title)s\nchannel=%(channel)s\nduration=%(duration_string)s\nupload_date=%(upload_date)s\nwebpage_url=%(webpage_url)s" \
+              --skip-download "$URL" > "$OUT/metadata.txt" 2>> "$OUT/download.log" || true
+
+            yt-dlp -f "best[height<=480]/worst" \
+              --merge-output-format mp4 \
+              -o "$OUT/video.%(ext)s" \
+              "$URL" >> "$OUT/download.log" 2>&1 || true
+
+            VIDEO_FILE=$(find "$OUT" -maxdepth 1 -type f \( -name 'video.mp4' -o -name 'video.webm' -o -name 'video.mkv' \) | head -n 1 || true)
+            if [ -n "$VIDEO_FILE" ]; then
+              mkdir -p "$OUT/frames"
+              ffmpeg -hide_banner -loglevel error -i "$VIDEO_FILE" \
+                -vf "fps=1/8,scale=1280:-1" \
+                -q:v 4 "$OUT/frames/frame_%05d.jpg" || true
+
+              : > "$OUT/ocr.txt"
+              for F in "$OUT"/frames/*.jpg; do
+                [ -e "$F" ] || continue
+                BASE=$(basename "$F")
+                echo "===== $BASE =====" >> "$OUT/ocr.txt"
+                tesseract "$F" stdout -l chi_sim+chi_tra+eng --psm 6 2>/dev/null >> "$OUT/ocr.txt" || true
+                echo >> "$OUT/ocr.txt"
+              done
+
+              ffmpeg -hide_banner -loglevel error -i "$VIDEO_FILE" \
+                -vf "fps=1/30,scale=640:-1,tile=4x5" \
+                -frames:v 1 "$OUT/contact-sheet.jpg" || true
+            fi
+
+            python - "$OUT" <<'PY'
+import json, pathlib, re, sys
+out = pathlib.Path(sys.argv[1])
+info_files = list(out.glob('*.info.json'))
+summary = []
+if info_files:
+    data = json.loads(info_files[0].read_text(encoding='utf-8'))
+    keys = ['id','title','channel','channel_url','duration','upload_date','description','tags','categories','language','subtitles','automatic_captions','webpage_url']
+    clean = {k:data.get(k) for k in keys}
+    (out/'info-selected.json').write_text(json.dumps(clean, ensure_ascii=False, indent=2), encoding='utf-8')
+    summary.append(f"标题: {data.get('title')}")
+    summary.append(f"频道: {data.get('channel')}")
+    summary.append(f"时长秒数: {data.get('duration')}")
+
+vtts = sorted(out.glob('*.vtt'))
+all_text = []
+for p in vtts:
+    lines = []
+    for line in p.read_text(encoding='utf-8', errors='ignore').splitlines():
+        if not line or line.startswith(('WEBVTT','Kind:','Language:')) or '-->' in line or re.fullmatch(r'\d+', line.strip()):
+            continue
+        line = re.sub(r'<[^>]+>', '', line)
+        line = re.sub(r'&\w+;', ' ', line)
+        line = re.sub(r'\s+', ' ', line).strip()
+        if line and (not lines or line != lines[-1]):
+            lines.append(line)
+    text='\n'.join(lines)
+    (out/(p.stem+'.txt')).write_text(text, encoding='utf-8')
+    all_text.append(f"\n===== {p.name} =====\n{text}")
+(out/'all-captions.txt').write_text('\n'.join(all_text), encoding='utf-8')
+(out/'summary.txt').write_text('\n'.join(summary), encoding='utf-8')
+PY
+
+            rm -rf "$OUT/frames" "$VIDEO_FILE" 2>/dev/null || true
+          }
+
+          extract_one "aR97E7aKEgg"
+          extract_one "atqcAb7MFAM"
+
+      - name: Commit extracted results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add youtube-results
+          if git diff --cached --quiet; then
+            echo "No new extraction results"
+          else
+            git commit -m "Add extracted YouTube video data"
+            git push
+          fi
