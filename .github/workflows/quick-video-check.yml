@@ -1,0 +1,62 @@
+name: Quick video skill check
+
+on:
+  push:
+    paths:
+      - '.github/workflows/quick-video-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch video data
+        shell: bash
+        run: |
+          mkdir -p quick-youtube/atqcAb7MFAM
+          URL='https://www.youtube.com/watch?v=atqcAb7MFAM'
+          curl -L --retry 3 --max-time 60 \
+            "https://www.youtube.com/oembed?url=${URL}&format=json" \
+            -o quick-youtube/atqcAb7MFAM/oembed.json 2> quick-youtube/atqcAb7MFAM/curl-oembed.log || true
+          curl -L --retry 3 --max-time 60 \
+            'https://i.ytimg.com/vi/atqcAb7MFAM/maxresdefault.jpg' \
+            -o quick-youtube/atqcAb7MFAM/thumbnail.jpg 2> quick-youtube/atqcAb7MFAM/curl-thumb.log || true
+          curl -L --retry 3 --max-time 60 -A 'Mozilla/5.0' "$URL" \
+            -o quick-youtube/atqcAb7MFAM/watch.html 2> quick-youtube/atqcAb7MFAM/curl-watch.log || true
+
+      - name: Fetch captions and metadata
+        shell: bash
+        run: |
+          python -m pip install -q --upgrade yt-dlp youtube-transcript-api > quick-youtube/atqcAb7MFAM/pip.log 2>&1 || true
+          python - <<'PY' > quick-youtube/atqcAb7MFAM/transcript-api.txt 2>&1 || true
+from youtube_transcript_api import YouTubeTranscriptApi
+vid='atqcAb7MFAM'
+api=YouTubeTranscriptApi()
+try:
+    fetched=api.fetch(vid, languages=['zh-TW','zh-CN','zh-Hans','zh-Hant','en'])
+    for item in fetched:
+        print(f"[{item.start:.1f}] {item.text}")
+except Exception as e:
+    print(type(e).__name__, str(e))
+PY
+          yt-dlp --skip-download --dump-single-json 'https://www.youtube.com/watch?v=atqcAb7MFAM' \
+            > quick-youtube/atqcAb7MFAM/yt-dlp.json 2> quick-youtube/atqcAb7MFAM/yt-dlp.log || true
+          yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs 'zh.*,en.*' --sub-format vtt \
+            -o 'quick-youtube/atqcAb7MFAM/video.%(ext)s' \
+            'https://www.youtube.com/watch?v=atqcAb7MFAM' \
+            >> quick-youtube/atqcAb7MFAM/yt-dlp.log 2>&1 || true
+          rm -f quick-youtube/atqcAb7MFAM/watch.html
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add quick-youtube
+          git commit -m 'Add quick YouTube skill check results' || true
+          git push || true
